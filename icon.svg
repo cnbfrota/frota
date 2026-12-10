@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><clipPath id="z"><rect y="196" width="256" height="60"/></clipPath></defs>
+<rect width="256" height="256" fill="#1d2120"/>
+<g clip-path="url(#z)"><rect y="196" width="256" height="60" fill="#f5b800"/>
+<path d="M-60 256h20l60-60h-20zM-20 256h20l60-60h-20zM20 256h20l60-60h-20zM60 256h20l60-60h-20zM100 256h20l60-60h-20zM140 256h20l60-60h-20zM180 256h20l60-60h-20zM220 256h20l60-60h-20z" fill="#111"/></g>
+<rect x="28" y="40" width="200" height="128" fill="#f5b800"/>
+<rect x="40" y="52" width="176" height="104" fill="none" stroke="#111" stroke-width="8"/>
+<text x="128" y="128" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="72" text-anchor="middle" fill="#111">CNB</text>
+</svg>
