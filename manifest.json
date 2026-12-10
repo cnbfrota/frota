@@ -1,0 +1,13 @@
+{
+  "name": "Frota CNB",
+  "short_name": "Frota CNB",
+  "description": "Check list de equipamentos da Construtora Norte Brasil",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d2120",
+  "theme_color": "#1d2120",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
