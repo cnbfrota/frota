@@ -1,6 +1,6 @@
-const C = 'cnb-v1';
+const C = 'cnb-v3';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.svg', './manifest.json'])));
+  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './app.html', './icon.svg', './manifest.json'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
