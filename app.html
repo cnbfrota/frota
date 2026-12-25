@@ -207,7 +207,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 </section>
 
 <section class="view" id="v-historico">
-  <div class="h2row"><h2>Histórico</h2></div>
+  <div class="h2row"><h2>Histórico</h2><button class="btn sm" id="h-recarregar" type="button">Atualizar</button></div>
   <div class="grid" style="margin-bottom:14px">
     <label class="f">Equipamento<select id="h-eq"></select></label>
     <label class="f">Tipo<select id="h-tipo"><option value="">Todos</option><option>Mobilização</option><option>Desmobilização</option><option>Operação diária</option><option>Operação semanal</option></select></label>
@@ -319,6 +319,7 @@ function route(){
   $('#bar').hidden=v!=='novo';
   if(v==='novo'){renderForm();sizeSig()}
   if(v==='fotos')loadGal();
+  if(['painel','historico','frota'].includes(v)&&Date.now()-lastLoad>15000)load();
   window.scrollTo(0,0);
 }
 function eqOptions(sel,all){const c=sel.value;sel.innerHTML=(all?'<option value="">Todos</option>':'<option value="">Selecione…</option>')+S.frota.map(e=>`<option value="${esc(e.p)}">${esc(e.p)} — ${esc(e.t)}${e.pl?' · '+esc(e.pl):''}</option>`).join('');sel.value=c}
@@ -515,14 +516,16 @@ $('#u-file').addEventListener('change',async e=>{
 ['#h-eq','#h-tipo','#h-res'].forEach(s=>$(s).addEventListener('change',renderHist));
 ['#g-eq','#g-cat'].forEach(s=>$(s).addEventListener('change',loadGal));
 $('#e-q').addEventListener('input',renderFrota);$('#e-loc').addEventListener('change',renderFrota);
-$('#recarregar').addEventListener('click',load);
+$('#recarregar').addEventListener('click',load);$('#h-recarregar').addEventListener('click',load);
 $('#install-x').addEventListener('click',()=>{ls.set('cnb-inst','1');$('#install').hidden=true});
 
 /* início */
+let lastLoad=0;
 async function load(){
-  $('#conn').textContent='Atualizando…';
+  lastLoad=Date.now();$('#conn').textContent='Atualizando…';['#recarregar','#h-recarregar'].forEach(s=>{const b=$(s);b.disabled=true;b.textContent='Atualizando…'});
   try{const r=await api('getInit');S.frota=r.frota;S.cks=r.cks;ls.set('cnb-cache',JSON.stringify(r));$('#conn').textContent=`${S.frota.length} equipamentos`}
-  catch(e){if(/PIN/.test(e.message)){showGate('PIN inválido.');return}$('#conn').textContent='Sem conexão'}
+  catch(e){['#recarregar','#h-recarregar'].forEach(s=>{const b=$(s);b.disabled=false;b.textContent='Atualizar'});if(/PIN/.test(e.message)){showGate('PIN inválido.');return}$('#conn').textContent='Sem conexão'}
+  ['#recarregar','#h-recarregar'].forEach(s=>{const b=$(s);b.disabled=false;b.textContent='Atualizar'});
   fillSelects();renderAll();if($('#v-novo').classList.contains('on'))eqInfo();
 }
 function showGate(t){$('#gate').hidden=false;$('#app').hidden=true;$('#nav').hidden=true;$('#bar').hidden=true;if(t)msg($('#pin-m'),t,'err')}
