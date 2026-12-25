@@ -250,6 +250,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="lb"><div class="lbx"><img id="lb-img" alt=""><div id="lb-cap" style="text-align:center;max-width:700px"></div><div style="display:flex;gap:8px"><button class="btn sm" id="lb-p">Anterior</button><button class="btn sm" id="lb-x">Fechar</button><button class="btn sm" id="lb-n">Próxima</button></div></div></div>
 
+<div class="toast" id="toast2" role="status" aria-live="polite" style="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:30;width:max-content;max-width:92vw;box-shadow:0 6px 20px #0006"></div>
 <div class="bar" id="bar" hidden><div class="wrap">
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="prog"><span id="p-txt"></span><div class="tr"><i id="p-bar"></i></div></div>
@@ -306,7 +307,7 @@ const eqBy=p=>S.frota.find(e=>e.p===p);
 const isMaq=e=>!e.pl||e.pl==='-';
 const lastCk=p=>S.cks.find(c=>c.eq===p);
 const msg=(el,t,k)=>{el.textContent=t;el.className='msg on '+k};
-let toastT;const toast=(t,ok)=>{const el=$('#toast');el.textContent=t;el.className='toast on'+(ok?' ok':'');clearTimeout(toastT);toastT=setTimeout(()=>el.className='toast',6000)};
+let toastT;const toast=(t,ok)=>{const el=$('#bar').hidden?$('#toast2'):$('#toast');el.textContent=t;el.className='toast on'+(ok?' ok':'');clearTimeout(toastT);toastT=setTimeout(()=>el.className='toast',6000)};
 function items(d=D){const secs=TPL[d.tpl].map(([s,l],si)=>[s,l.map((t,i)=>({id:d.tpl+si+'_'+i,t,s}))]);if(d.tipo==='MOB'||d.tipo==='DES')secs.push(['Mobilização / desmobilização',MOBX.map((t,i)=>({id:'X_'+i,t,s:'Mobilização / desmobilização'}))]);return secs}
 
 /* --- navegação --- */
@@ -467,7 +468,7 @@ async function openCk(id){
   let c;try{c=await api('getChecklist',id)}catch(e){$('#sheet').innerHTML=`<p>Não foi possível abrir: ${esc(e.message)}</p><button class="btn sm dk" id="d-x">Fechar</button>`;$('#d-x').onclick=()=>$('#ov').classList.remove('on');return}
   if(!c){$('#ov').classList.remove('on');return}
   const nao=(c.itens||[]).filter(i=>i.v==='N');const fotos=[...Object.entries(c.slots||{}).map(([s,f])=>[f,s]),...(c.itens||[]).flatMap(i=>(i.f||[]).map(f=>[f,i.t]))].filter(x=>x[0]);
-  $('#sheet').innerHTML=`<div class="hd"><div><span class="tag" style="font-size:20px">${esc(c.eq)}</span><h2 style="font-size:30px;margin-top:8px">${esc(c.tipoNome)}</h2><div class="mut">${esc(c.eqNome)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="d-copy">Copiar resumo</button><button class="btn sm dk" id="d-x">Fechar</button></div></div>
+  $('#sheet').innerHTML=`<div class="hd"><div><span class="tag" style="font-size:20px">${esc(c.eq)}</span><h2 style="font-size:30px;margin-top:8px">${esc(c.tipoNome)}</h2><div class="mut">${esc(c.eqNome)}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="d-copy">Copiar resumo</button><button class="btn sm" id="d-pdf" title="Salvar ou imprimir em PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg> PDF</button><button class="btn sm" id="d-png" title="Salvar como imagem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg> Imagem</button><button class="btn sm dk" id="d-x">Fechar</button></div></div>
   <div class="meta"><div><span>Data</span>${fmtD(c.data)}</div><div><span>Obra</span>${esc(c.obra)}</div><div><span>Km / Hr</span>${esc(c.km)}</div><div><span>Combustível</span>${esc(c.comb||'—')}</div><div><span>Operador</span>${esc(c.oper||'—')}</div><div><span>Inspetor</span>${esc(c.insp)}</div><div><span>Resultado</span>${nao.length?`<span class="pill n">${nao.length} não conforme${nao.length>1?'s':''}</span>`:'<span class="pill s">Conforme</span>'}</div><div><span>Ciência da política</span>${c.ciencia?'Sim':'Não'}</div></div>
   ${nao.length?`<h3 style="font-size:22px;color:var(--red)">Não conformidades</h3>${nao.map(i=>`<div class="res"><b>${esc(i.t)}</b><span class="pill n">Não</span><div class="o">${esc(i.o)}</div></div>`).join('')}`:''}
   ${c.obs?`<h3 style="font-size:22px;margin-top:16px">Observações</h3><p style="white-space:pre-wrap">${esc(c.obs)}</p>`:''}
@@ -475,6 +476,7 @@ async function openCk(id){
   <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Todos os itens (${(c.itens||[]).length})</summary>${(c.itens||[]).map(i=>`<div class="res"><span>${esc(i.t)}</span><span class="pill ${i.v==='N'?'n':i.v==='S'?'s':''}">${i.v==='S'?'Sim':i.v==='N'?'Não':'N/A'}</span>${i.o?`<div class="o">${esc(i.o)}</div>`:''}</div>`).join('')}</details>
   ${c.sig?`<h3 style="font-size:20px;margin:16px 0 6px">Assinatura do operador</h3><img data-fid="${esc(c.sig)}" alt="Assinatura" style="max-width:320px;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px">`:''}`;
   $('#d-x').onclick=()=>$('#ov').classList.remove('on');
+  $('#d-pdf').onclick=e=>exportCk(c,'pdf',e.currentTarget);$('#d-png').onclick=e=>exportCk(c,'png',e.currentTarget);
   $('#sheet .gal')?.addEventListener('click',e=>{const f=e.target.closest('figure');if(f)lbOpen(fotos.map(([fid,l])=>({fid,cap:c.eq+' · '+l})),+f.dataset.k)});
   $('#d-copy').onclick=async()=>{const t=`CHECK LIST ${String(c.tipoNome).toUpperCase()} — ${c.eq}\n${c.eqNome}\nData: ${fmtD(c.data)} · Obra: ${c.obra} · Km/Hr: ${c.km}\nInspetor: ${c.insp}${c.oper?' · Operador: '+c.oper:''}\nResultado: ${nao.length?nao.length+' não conformidade(s)':'Conforme'}\n${nao.map(i=>'• '+i.t+': '+i.o).join('\n')}${c.obs?'\nObs.: '+c.obs:''}`;
     try{await navigator.clipboard.writeText(t);$('#d-copy').textContent='Copiado'}catch(e){
@@ -489,6 +491,58 @@ document.addEventListener('click',e=>{
   const h=e.target.closest('[data-hist]');if(h){$('#h-eq').value=h.dataset.hist;renderHist();go('historico');return}
   const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}
 });
+
+/* relatório imprimível (PDF / imagem) */
+const loadJs=src=>new Promise((r,j)=>{const ex=document.querySelector('script[src="'+src+'"]');if(ex&&ex.dataset.ok)return r();const s=ex||document.createElement('script');s.src=src;s.onload=()=>{s.dataset.ok=1;r()};s.onerror=()=>j(new Error('sem internet para gerar o arquivo'));if(!ex)document.head.appendChild(s)});
+function rptHtml(c,F){
+  const itens=c.itens||[],nao=itens.filter(i=>i.v==='N');const secs=[];itens.forEach((i,k)=>{let s=secs.find(x=>x.s===i.s);if(!s)secs.push(s={s:i.s,l:[]});s.l.push([k+1,i])});
+  const resp=v=>v==='S'?'<b style="color:#1f7a5a">Sim</b>':v==='N'?'<b style="color:#c8321f">Não</b>':'<span style="color:#666">N/A</span>';
+  const fotos=[...Object.entries(c.slots||{}).map(([s,f])=>[f,s]),...itens.flatMap(i=>(i.f||[]).map(f=>[f,i.t]))].filter(x=>x[0]&&F[x[0]]);
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `<style>.rpt{font:13px/1.4 Arial,Helvetica,sans-serif;color:#111;background:#fff;padding:28px 32px}.rpt h1{font:700 24px/1.1 Arial;margin:0}.rpt table{width:100%;border-collapse:collapse}.rpt th,.rpt td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}.rpt th{background:#eee;font-size:12px}.rpt .sec td{background:#1d2120;color:#f5b800;font-weight:700}.rpt .m td{width:25%}.rpt .m span{display:block;font-size:11px;color:#555}.rpt .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rpt .ph div{border:1px solid #bbb;padding:4px;font-size:11px}.rpt .ph img{width:100%;height:150px;object-fit:cover;display:block;margin-bottom:3px}</style>
+<div class="rpt">
+<div style="display:flex;align-items:center;gap:14px;border-bottom:4px solid #f5b800;padding-bottom:10px;margin-bottom:12px">
+<div style="background:#f5b800;border:2px solid #111;font:700 22px Arial;padding:6px 10px">CNB</div>
+<div style="flex:1"><h1>Check list — ${esc(c.tipoNome)}</h1><div style="color:#444">Construtora Norte Brasil · Gestão de Frota</div></div>
+<div style="text-align:right;font-size:11px;color:#555">ID ${esc(c.id)}<br>Registrado em ${esc(c.registrado||'')}</div></div>
+<table class="m"><tr><td><span>Equipamento</span><b>${esc(c.eq)}</b> ${esc(c.eqNome)}</td><td><span>Data da inspeção</span>${fmtD(c.data)}</td><td><span>Obra / local</span>${esc(c.obra)}</td><td><span>Km / Horímetro</span>${esc(c.km)}</td></tr>
+<tr><td><span>Combustível</span>${esc(c.comb||'—')}</td><td><span>Operador / Motorista</span>${esc(c.oper||'—')}</td><td><span>Inspetor</span>${esc(c.insp)}</td><td><span>Resultado</span>${nao.length?`<b style="color:#c8321f">${nao.length} não conforme${nao.length>1?'s':''}</b>`:'<b style="color:#1f7a5a">Conforme</b>'}</td></tr></table>
+<table style="margin-top:12px"><tr><th style="width:36px">Nº</th><th>Item</th><th style="width:70px">Resposta</th><th style="width:38%">Observação</th></tr>
+${secs.map(s=>`<tr class="sec"><td colspan="4">${esc(s.s)}</td></tr>`+s.l.map(([n,i])=>`<tr${i.v==='N'?' style="background:#fde8e4"':''}><td>${n}</td><td>${esc(i.t)}</td><td>${resp(i.v)}</td><td>${esc(i.o||'')}</td></tr>`).join('')).join('')}</table>
+${c.obs?`<div style="margin-top:12px;border:1px solid #bbb;padding:8px"><b>Observações gerais</b><div style="white-space:pre-wrap">${esc(c.obs)}</div></div>`:''}
+${fotos.length?`<h3 style="font:700 16px Arial;margin:14px 0 6px">Fotos</h3><div class="ph">${fotos.map(([f,l])=>`<div><img src="${F[f]}" alt="">${esc(l)}</div>`).join('')}</div>`:''}
+<div style="display:flex;gap:24px;margin-top:18px;align-items:flex-end">
+<div style="flex:1;font-size:12px">${c.ciencia?'☑':'☐'} O operador/motorista declara que recebeu, leu e compreendeu a Política de Uso e Conservação de Frota da CNB.</div>
+<div style="width:260px;text-align:center">${c.sig&&F[c.sig]?`<img src="${F[c.sig]}" alt="" style="max-width:240px;max-height:90px">`:'<div style="height:70px"></div>'}<div style="border-top:1px solid #111;font-size:12px">${esc(c.oper||'Operador / Motorista')}</div></div></div>
+<div style="margin-top:16px;font-size:10px;color:#777;text-align:right">Gerado pelo app Frota CNB em ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}</div>
+</div>`;
+}
+async function rptCanvas(c){
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  const ids=[...Object.values(c.slots||{}),...(c.itens||[]).flatMap(i=>i.f||[]),c.sig].filter(Boolean),F={};
+  for(const id of ids){try{F[id]=await getImg(id)}catch(e){}}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';box.innerHTML=rptHtml(c,F);document.body.appendChild(box);
+  try{await Promise.all([...box.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));return await html2canvas(box.firstElementChild.nextElementSibling,{scale:2,backgroundColor:'#ffffff',logging:false})}
+  finally{box.remove()}
+}
+async function entregar(blob,nome){
+  if(window.claude){const dl=await claude.use('downloads').catch(()=>null);if(dl){await dl.save({filename:nome,data:blob});return 'Arquivo salvo.'}}
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare){const f=new File([blob],nome,{type:blob.type});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nome});return 'Arquivo pronto.'}catch(e){if(e&&e.name==='AbortError')return 'Compartilhamento cancelado.'}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return 'Arquivo baixado.';
+}
+async function exportCk(c,tipo,btn){
+  const txt=btn.innerHTML;btn.disabled=true;btn.textContent='Gerando…';
+  try{const cv=await rptCanvas(c);const base=('CheckList_'+c.eq+'_'+c.data).replace(/[^A-Za-z0-9_-]+/g,'-');let blob,nome;
+    if(tipo==='png'){blob=await new Promise(r=>cv.toBlob(r,'image/png'));nome=base+'.png'}
+    else{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+      const pageH=Math.floor(cv.width*297/210);let y=0,first=true;
+      while(y<cv.height){const h=Math.min(pageH,cv.height-y);const pc=document.createElement('canvas');pc.width=cv.width;pc.height=h;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+        if(!first)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',.9),'JPEG',0,0,210,h*210/cv.width);first=false;y+=h}
+      blob=pdf.output('blob');nome=base+'.pdf'}
+    const m=await entregar(blob,nome);toast(m,true)}
+  catch(e){toast('Não foi possível gerar o arquivo: '+((e&&e.message)||e.code||e))}
+  finally{btn.disabled=false;btn.innerHTML=txt}
+}
 
 /* lightbox */
 let lbL=[],lbI=0;
